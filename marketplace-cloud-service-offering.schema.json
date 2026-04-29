@@ -1,0 +1,352 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/cloud-service-offering.schema.json",
+  "title": "Cloud Service Offering",
+  "description": "Schema for a cloud service offering for a FedRAMP Marketplace listing. All text will be thoroughly sanitized -- please use markdown.",
+  "type": "object",
+  "properties": {
+    "frid": {
+      "title": "FedRAMP ID",
+      "description": "A unique identifier for the CSP (FedRAMP ID)",
+      "type": "string"
+    },
+    "csp_name": {
+      "title": "Cloud Service Provider",
+      "description": "The name of the Cloud Service Provider (CSP).",
+      "type": "string"
+    },
+    "cso_name": {
+      "title": "Cloud Service Offering",
+      "description": "The name of the Cloud Service Offering (CSO).",
+      "type": "string"
+    },
+    "sales_email": {
+      "title": "Sales Email",
+      "description": "The sales contact email address.",
+      "type": "string",
+      "format": "email"
+    },
+    "security_email": {
+      "title": "Security Email",
+      "description": "The security contact email address. Unless otherwise specified, all FedRAMP Security Inbox tests will go through this email address.",
+      "type": "string",
+      "format": "email"
+    },
+    "assessor": {
+      "title": "Independent Assessor",
+      "description": "Information about the Independent Assessment Service that performs verification and validation for the cloud service offering.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "title": "Independent Assessor Name",
+          "description": "The name of the assessor.",
+          "type": "string"
+        },
+        "id": {
+          "title": "Assessor ID",
+          "description": "The unique identifier for the assessor assigned by FedRAMP.",
+          "type": "string",
+          "pattern": "^\\d{6}$"
+        }
+      },
+      "required": ["name", "id"]
+    },
+    "website": {
+      "title": "CSO Website",
+      "description": "The official website for the cloud service offering.",
+      "type": "string",
+      "format": "uri"
+    },
+    "service_model": {
+      "title": "Service Model",
+      "description": "The service model of the offering.",
+      "type": "string",
+      "enum": ["IaaS", "PaaS", "SaaS"]
+    },
+    "deployment_model": {
+      "title": "Deployment Model",
+      "description": "The deployment model of the offering.",
+      "type": "string",
+      "enum": [
+        "Public Cloud",
+        "Private Cloud",
+        "Hybrid Cloud",
+        "Community Cloud",
+        "Government Community Cloud"
+      ]
+    },
+    "service_offering_description": {
+      "title": "Service Offering Description",
+      "description": "A detailed description of the cloud service offering and cloud service provider. May be formatted with markdown, all HTML will be sanitized.",
+      "type": "string"
+    },
+    "business_function": {
+      "title": "Business Functions",
+      "description": "A list of business functions supported by the service.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "Accounting",
+          "Analytics",
+          "Collaboration",
+          "Communication",
+          "Construction",
+          "Contact Center",
+          "Content Management System (CMS)",
+          "Customer Relations Management (CRM)",
+          "Customer Service",
+          "Cybersecurity & Risk Management",
+          "Data Management",
+          "Design & Multimedia",
+          "Development Tools",
+          "Education & Training",
+          "Finance",
+          "Fleet Management",
+          "Governance, Risk & Compliance",
+          "Grant Management",
+          "Health & Wellness",
+          "Human Resources",
+          "Law Enforcement",
+          "Learning Management",
+          "Legal & Policy",
+          "Marketing & Sales",
+          "Media",
+          "Mobile Device Managment (MDM)",
+          "Network Management",
+          "Operations Management",
+          "Research",
+          "Storage",
+          "System Administration",
+          "Talent Development",
+          "Talent Management",
+          "Travel Management",
+          "Virtual Private Network (VPN)"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 10
+    },
+    "certified_services": {
+      "title": "Certified Services",
+      "description": "A list of specific services included in this certification. If the cloud service offering has multiple products or features, explicitly list the ones that are part of the FedRAMP Certified offering. May be more relevant to IaaS and PaaS providers",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "service_name": {
+            "title": "Service Name",
+            "description": "The name of the individual service. This should match the name used on the provider's website and in marketing materials.",
+            "type": "string"
+          },
+          "service_description": {
+            "title": "Service Description",
+            "description": "A detailed description of the service. May be formatted with markdown, all HTML will be sanitized.",
+            "type": "string"
+          },
+          "date_available": {
+            "title": "Date Available",
+            "description": "The date the service became available or was authorized.",
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": ["service_name", "service_description", "date_available"]
+      }
+    },
+    "certified_third_party_information_resources": {
+      "title": "FedRAMP Certified Third-Party Information Resources",
+      "description": "A list of FedRAMP Certified third-party information resources that are within the Minimum Assessment Scope for the cloud service offering.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "frid": {
+            "description": "The unique FedRAMP ID of the third-party information resource.",
+            "type": "string"
+          },
+          "use_case": {
+            "title": "Use Case",
+            "description": "Describe how the third-party information resource is used in the context of this offering.",
+            "type": "string"
+          }
+        },
+        "required": ["frid", "use_case"]
+      }
+    },
+    "non_certified_third_party_information_resources": {
+      "title": "Non-FedRAMP Certified Third-Party Information Resources",
+      "description": "A list of non-FedRAMP Certified third-party information resources that are within the Minimum Assessment Scope for the cloud service offering.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "tpir_name": {
+            "description": "The name of the third-party information resource.",
+            "type": "string"
+          },
+          "tpir_provider": {
+            "description": "The name of the provider of the third-party information resource.",
+            "type": "string"
+          },
+          "tpir_website": {
+            "description": "A URL to the website of the third-party information resource.",
+            "type": "string"
+          },
+          "use_case": {
+            "title": "Use Case",
+            "description": "Describe how the third-party information resource is used in the context of this offering.",
+            "type": "string"
+          }
+        },
+        "required": ["frid", "use_case"]
+      }
+    },
+    "logo": {
+      "title": "CSP Logo",
+      "description": "The URL of a CSO's logo. Should be [insert dimensions here]",
+      "type": "string",
+      "format": "uri"
+    },
+    "secure_configuration_guide": {
+      "title": "Secure Configuration Guide",
+      "description": "Contains metadata regarding where the Secure Configuration Guide can be found",
+      "type": "object",
+      "properties": {
+        "url": {
+          "title": "Secure Configuration Guide URL",
+          "description": "URL where the Secure Configuration Guide can be found",
+          "type": "string",
+          "format": "uri"
+        },
+        "last_updated": {
+          "title": "Secure Configuration Guide Last Updated",
+          "description": "Provides the latest date that the Secure Configuration Guide has been updated",
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+    "customer_responsibilities": {
+      "title": "Customer Responsibilities",
+      "description": "Contains metadata regarding where the Customer Responsibilities can be found",
+      "type": "object",
+      "properties": {
+        "url": {
+          "title": "Customer Responsibilities URL",
+          "description": "URL where the Customer Responsibilities can be found",
+          "type": "string",
+          "format": "uri"
+        },
+        "last_updated": {
+          "title": "Customer Responsibilities Last Updated",
+          "description": "Provides the latest date that the Customer Responsibilities have been updated",
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+    "trust_center": {
+      "title": "Trust Center",
+      "description": "Contains metadata regarding the Trust Center that is being used",
+      "type": "object",
+      "properties": {
+        "url": {
+          "title": "Trust Center URL",
+          "description": "URL where the Trust Center can be found",
+          "type": "string",
+          "format": "uri"
+        },
+        "status": {
+          "title": "Trust Center Status",
+          "description": "Status of the Trust Center (active, not active, etc.)",
+          "type": "string"
+        },
+        "last_updated": {
+          "title": "Trust Center Last Updated",
+          "description": "Last updated date",
+          "type": "string",
+          "format": "date"
+        },
+        "usage_instructions": {
+          "title": "Trust Center Usage Instructions",
+          "description": "Instructions on how to use and navigate the Trust Center. Must be formatted in markdown.",
+          "type": "string"
+        },
+        "access_instructions": {
+          "title": "Trust Center Access Instructions",
+          "description": "Instructions on how to access, or gain access to, the Trust Center. Must be formatted in markdown.",
+          "type": "string"
+        }
+      }
+    },
+    "package_request": {
+      "title": "Package Request",
+      "description": "How to access the certification package",
+      "type": "object",
+      "properties": {
+        "instructions": {
+          "title": "Instructions",
+          "description": "Any custom instructions for how to access this package, formatted in markdown.",
+          "type": "string"
+        },
+        "links": {
+          "title": "Links",
+          "description": "Any relevant links to the package, an access form, a web portal, further instructions, etc.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      }
+    },
+    "service_availability": {
+      "title": "Service Availability",
+      "description": "Information about the availability of the service",
+      "type": "object",
+      "properties": {
+        "recent_disruptions": {
+          "description": "List of recent events regarding service disruptions of any kind",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "date": {
+                "description": "Date that the disruption event occurred",
+                "type": "string",
+                "format": "date"
+              },
+              "duration_minutes": {
+                "description": "Total duration (time) that the disruption took place for",
+                "type": "number"
+              },
+              "description": {
+                "description": "A description of what the disruption event was",
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "required": ["average_uptime_percentage"]
+  },
+  "required": [
+    "frid",
+    "csp_name",
+    "cso_name",
+    "certification",
+    "sales_email",
+    "security_email",
+    "assessor",
+    "website",
+    "service_model",
+    "deployment_model",
+    "service_offering_description",
+    "leveraged_systems",
+    "secure_configuration_guide",
+    "customer_responsibilities",
+    "package_request"
+  ]
+}
