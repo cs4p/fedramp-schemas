@@ -1,0 +1,399 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "20xSubmission-0.0.1.schema.json",
+  "$schemaVersion": "0.0.1",
+  "$comment": "This is a draft schema for FedRAMP 20x submissions. It is not yet finalized and may change in the future.",
+  "type": "object",
+  "title": "FedRAMP System Assessment Submission",
+  "description": "JSON Schema for Cloud Service Provider (CSP) system submission for FedRAMP 20x authorization.",
+  "required": [
+    "serviceIdentification",
+    "contactInformation",
+    "keySecurityIndicators"
+  ],
+  "properties": {
+    "serviceIdentification": {
+      "type": "object",
+      "title": "Service Identification",
+      "description": "Basic service identification details",
+      "options": {"collapsed": "true"},
+      "required": [
+        "serviceName",
+        "serviceAcronym",
+        "providerName",
+        "serviceType",
+        "serviceDescription"
+      ],
+      "properties": {
+        "serviceName": {
+          "type": "string",
+          "title": "Service Name",
+          "options": {"input_width": "100%"},
+          "description": "Full name of the cloud service being authorized"
+        },
+        "serviceAcronym": {
+          "type": "string",
+          "title": "Service Acronym",
+          "description": "Short acronym or abbreviation for the service"
+        },
+        "providerName": {
+          "type": "string",
+          "title": "Provider Name",
+          "options": {"input_width": "100%"},
+          "description": "Name of the Cloud Service Provider"
+        },
+        "serviceType": {
+          "type": "string",
+          "title": "Service Type",
+          "description": "Type of cloud service model",
+          "enum": [
+            "SaaS",
+            "PaaS",
+            "IaaS",
+            "Hybrid"
+          ]
+        },
+        "serviceDescription": {
+          "title": "Service Description",
+          "description": "A brief description of the service being authorized",
+          "$ref": "#/$defs/markdownEditor"
+        },
+        "repositories": {
+          "type": "array",
+          "title": "Repositories",
+          "description": "List of repository locations for the system. Repositories hold information about the system authorization including KSI responses, security assessment reports, and other relevant documents.",
+          "items": {
+            "type": "object",
+            "title": "Repository",
+            "headerTemplate": "{{self.description}}",
+            "required": [
+              "url",
+              "description",
+              "authenticationRequired"
+            ],
+            "properties": {
+              "url": {
+                "type": "string",
+                "title": "Repository URL",
+                "options": {"input_width": "100%"},
+                "format": "uri",
+                "description": "URL of the repository"
+              },
+              "description": {
+                "title": "Repository Description",
+                "description": "Description of the repository contents",
+                "$ref": "#/$defs/markdownEditor"
+              },
+              "authenticationRequired": {
+                "type": "boolean",
+                "title": "Authentication Required",
+                "description": "Whether authentication is required to access the repository",
+                "format": "checkbox"
+              },
+              "accessRequestInstructions": {
+                "title": "Access Request Instructions",
+                "description": "Instructions for requesting access to the repository",
+                "$ref": "#/$defs/markdownEditor"
+              }
+            },
+            "if": {
+              "properties": {
+                "authenticationRequired": {
+                  "const": true
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "accessRequestInstructions"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "contactInformation": {
+      "type": "object",
+      "title": "Contact Information",
+      "format": "categories",
+      "description": "Key contacts for the FedRAMP assessment",
+      "options": {"collapsed": "true"},
+      "properties": {
+        "primaryContact": {
+          "$ref": "#/$defs/contactInfo",
+          "title": "Primary Contact",
+          "description": "Primary point of contact for the FedRAMP assessment"
+        },
+        "securityContact": {
+          "$ref": "#/$defs/contactInfo",
+          "title": "Security Contact",
+          "description": "Point of contact for security-related questions"
+        },
+        "additionalContacts": {
+          "type": "array",
+          "title": "Additional Contacts",
+          "description": "Additional contacts for the FedRAMP assessment",
+          "items": {
+            "$ref": "#/$defs/contactInfo"
+          }
+        }
+      }
+    },
+    "keySecurityIndicators": {
+      "$comment": "The vibe here is that for each KSI the CSP will list 1 - n security objectives. For each objective they will list 1 - n achievements. An achievement is a specific design choice, process, or other measure that meets the objective. For each achievement they will list 1 - n objectiveMonitoring which are specific tests that validate the achievement. Finally each objectiveMonitoring will list 1 - n evidence. which will be the actual output of the test. I am anticipating that there will be a lot of repetition here. The CSP SHOULD either use native JSON constructs like $ref or if they are managing the data in another system then they can simply output the repetitive data. Although that will make the JSON MUCH bigger so maybe we should encourage the use of $ref and have a separate file for each of these elements? The actual list of KSI requirements is dynamically generated from the FRMR documentation using the 20xAssessmentBuilder.py script.",
+      "type": "object",
+      "title": "Key Security Indicators and other FedRAMP requirements",
+      "description": "Describe the security objectives and achievements for the system.",
+      "properties": {
+        "fedRAMP_requirements": {
+          "type": "array",
+          "title": "FedRAMP Requirements",
+          "description": "FedRAMP requirements",
+          "items": {
+            "$ref": "#/$defs/fedRAMP_requirement"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "fedRAMP_requirement": {
+      "type": "object",
+      "title": "FedRAMP Requirement",
+      "description": "FedRAMP requirement",
+      "required": [
+        "FR_ID",
+        "securityAchievement"
+      ],
+      "properties": {
+        "FR_ID": {
+          "type": "string",
+          "description": "FedRAMP requirement ID",
+          "example" : "KSI-SCR-MON"
+        },
+        "securityAchievement": {
+            "title": "Security Achievement",
+            "type": "array",
+            "items": {
+                "$ref": "#/$defs/securityAchievement"
+            }
+        }
+      }
+    },
+    "securityAchievement": {
+      "type": "object",
+      "title": "Security Achievement",
+      "description": "Specific security achievement such as a specific design choice, process, or other measure that supports the security objective",
+      "required": [
+        "security_achievement_description"
+      ],
+      "properties": {
+        "security_achievement_description": {
+          "$ref": "#/$defs/markdownEditor",
+          "title": "Security Achievement Description",
+          "description": "Explain how this supports the security objective.",
+          "examples": ["All inbound connections are restricted to port 443 using SSL/TLS.", "All outbound connections are restricted to approved domains.", "All IaM systems require multi-factor authentication (MFA)."]
+        },
+        "securityTests": {
+          "title": "Security Tests",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SecurityTest"
+            }
+        }
+      }
+    },
+    "SecurityTest": {
+      "type": "object",
+      "title": "Security Test",
+      "options": {"collapsed": "true"},
+      "description": "How do you monitor the security achievement?",
+      "required": [
+        "frequency",
+        "security_test_description",
+        "automated"
+      ],
+      "properties": {
+        "frequency": {
+          "type": "string",
+          "enum": [
+            "Continuous",
+            "Daily",
+            "Weekly",
+            "Monthly",
+            "Quarterly",
+            "Annually"
+          ],
+          "title": "Frequency",
+          "description": "Frequency of monitoring the security objective"
+        },
+        "automated": {
+          "type": "boolean",
+          "format": "checkbox",
+          "title": "Automated",
+          "description": "Is the monitoring method is automated"
+        },
+        "security_test_description": {
+          "$ref": "#/$defs/markdownEditor",
+          "title": "Security Test Description",
+          "description": "Explain how this security test validates the security achievement."
+        },
+        "command": {
+          "type": "string",
+          "title": "Command",
+          "description": "Command used to run the security test",
+          "examples": ["curl -k https://example.com", "netstat -nao | grep 443","grep -i 'error' /var/log/messages"]
+        },
+        "assessed": {
+          "type": "object",
+          "title": "Assessed",
+          "description": "Assessment result from your independent assessor",
+          "required": ["wasAssessed", "assessedBy", "assessedOn", "assessment_method", "assessment_result"],
+          "properties": {
+            "wasAssessed": {
+              "type": "boolean"
+            },
+            "assessedBy": {
+              "type": "string",
+              "title": "Assessed By",
+              "description": "Name of the independent assessor"
+            },
+            "assessedOn": {
+              "type": "string",
+              "format": "date-time",
+              "title": "Assessed On",
+              "description": "Date and time the assessment was completed"
+            },
+            "assessment_method": {
+              "type": "string",
+              "title": "Assessment Method",
+              "description": "Method used for the assessment"
+            },
+            "assessment_result": {
+              "type": "string",
+              "title": "Assessment Result",
+              "description": "Result of the assessment",
+              "examples": [
+                "PASSED",
+                "FAILED",
+                "NOT APPLICABLE"
+              ]
+            }
+          }
+        },
+        "evidence": {
+          "title": "Evidence",
+          "$ref": "#/$defs/evidence"
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "description": "Results of the security test",
+      "title": "Evidence",
+      "options": {"collapsed": "true"},
+      "items": {
+        "type": "object",
+        "required": [
+          "evidenceType",
+          "description"
+        ],
+        "oneOf": [
+          {
+            "required": [
+              "evidenceLocation"
+            ]
+          },
+          {
+            "required": [
+              "evidenceContent"
+            ]
+          },
+          {
+            "required": [
+              "evidenceText"
+            ]
+          }
+        ],
+        "properties": {
+          "evidenceType": {
+            "type": "string",
+            "enum": [
+              "Log",
+              "Report",
+              "Screenshot",
+              "Configuration",
+              "Policy",
+              "Procedure",
+              "Audit Record"
+            ],
+            "title": "Evidence Type",
+            "description": "Type of evidence provided"
+          },
+          "evidence_description": {
+            "type": "string",
+            "title": "Evidence Description",
+            "description": "Detailed description of the evidence."
+          },
+          "evidenceLocation": {
+            "type": "string",
+            "format": "uri",
+            "title": "Evidence Location",
+            "description": "URI or file path to the evidence document"
+          },
+          "evidenceContent": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+            "title": "Evidence Content (base64 encoded)",
+            "description": "Base64 encoded content of the evidence document",
+            "media": {
+              "binaryEncoding": "base64"
+              }
+          },
+          "evidenceText": {
+            "type": "string",
+            "title": "Evidence Content (Text)",
+            "description": "Evidence included as plain text such as the output of a command or log."
+          },
+          "lastUpdated": {
+            "type": "string",
+            "format": "date",
+            "title": "Last Updated",
+            "description": "Date when the evidence was last updated"
+          }
+        }
+      }
+    },
+    "contactInfo": {
+      "type": "object",
+      "title": "Additional Contact",
+      "properties": {
+        "contactName": {
+          "title": "Name",
+          "type": "string"
+        },
+        "contactEmail": {
+          "type": "string",
+          "title": "Email",
+          "format": "email"
+        },
+        "contactPhone": {
+          "type": "string",
+          "title": "Phone Number",
+          "pattern": "^[0-9]{3}-[0-9]{3}-[0-9]{4}$",
+          "description": "Phone number in ###-###-#### format (e.g. 202-555-0123)"
+        }
+      }
+    },
+    "markdownEditor": {
+        "type": "string",
+        "format": "markdown",
+        "options": {
+          "simplemode": {
+            "toolbar": ["bold", "italic", "heading", "unordered-list", "ordered-list", "|", "link", "code", "|", "preview", "fullscreen", "side-by-side", "guide"],
+            "spellChecker": true
+          }
+        }
+      }
+  }
+}
