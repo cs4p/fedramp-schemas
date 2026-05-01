@@ -10,22 +10,22 @@
   "additionalProperties": false,
   "properties": {
     "CTL": {
-      "$comment": "naming convention is CTL-[2 letter family]-[3 letter control[(2 digit sub-control)]]. So like CTL-AC-01(01)",
+      "$comment": "naming convention is CTL-[2 capital letters] for families, CTL-[family]-[family][2 digit control]([2 digit sub-control]) for controls. e.g. CTL-AC, CTL-AC-AC01, CTL-AC-AC02(01)",
       "type": "object",
       "title": "NIST 800-53 Rev5 Controls",
       "description": "Top-level container for all NIST SP 800-53 Rev5 control families",
       "additionalProperties": false,
       "patternProperties": {
-        "^CTL-(AC|AT|AU|CA|CM|CP|IA|IR|MA|MP|PE|PL|PS|RA|SA|SC|SI|SR)$": {
+        "^CTL-[A-Z]{2}$": {
           "type": "object",
           "title": "Control Family",
           "description": "A NIST SP 800-53 control family, keyed by CTL-{2-letter family code} (e.g. CTL-CA, CTL-AC)",
           "additionalProperties": false,
           "patternProperties": {
-            "^RV5-(AC|AT|AU|CA|CM|CP|IA|IR|MA|MP|PE|PL|PS|RA|SA|SC|SI|SR)-(AC|AT|AU|CA|CM|CP|IA|IR|MA|MP|PE|PL|PS|RA|SA|SC|SI|SR)[0-9]{2}(\\([0-9]{2}\\))?$": {
+            "^CTL-[A-Z]{2}-[A-Z]{2}[0-9]{2}(\\([0-9]{2}\\))?$": {
               "type": "object",
               "title": "Control",
-              "description": "A FedRAMP Rev5 control entry, keyed by RV5-{family}-{control ID} (e.g. RV5-CA-CA07)",
+              "description": "A FedRAMP Rev5 control entry, keyed by CTL-{family}-{control ID} (e.g. CTL-CA-CA07)",
               "required": [
                 "nist_ctrl_id"
               ],
@@ -51,7 +51,7 @@
                 "nist_ctrl_id": {
                   "type": "string",
                   "description": "The NIST SP 800-53 control identifier",
-                  "pattern": "^(AC|AT|AU|CA|CM|CP|IA|IR|MA|MP|PE|PL|PS|RA|SA|SC|SI|SR)-[0-9]{2}( \\([0-9]{2}\\))?$",
+                  "pattern": "^[A-Z]{2}-[0-9]{2}( \\([0-9]{2}\\))?$",
                   "examples": [
                     "CA-07",
                     "AC-02",
